@@ -220,21 +220,34 @@
       : '';
 
     
-	/*
-	 * 裁定情報
+    /*
+     * 使用制限
      */
 
-    const changeHTML = item.ruling
+    const limitedHTML = item.limited
       ? `
-        <div class="gist-card__change">
-          <div class="gist-card__stat">裁定情報</div>
-
-          <div class="gist-card__ruling-content">
-            ${formatText(item.ruling)}
-          </div>
+        <div class="gist-card__limited">
+          <i class="fas fa-exclamation-circle"></i> ${formatText(item.limited)}
         </div>
       `
       : '';
+    
+    
+    /*
+     * 収録セット
+     */
+
+    const setHTML = item.set
+      ? `
+        <div class="gist-card__ruling">
+          <div class="gist-card__stat">収録セット
+
+          <div class="gist-card__ruling-content">
+            ${formatText(item.set)}
+          </div>
+        </div>
+      `
+      : '';   
     
     
     /*
@@ -260,8 +273,11 @@
 
     const materialHTML = item.material
       ? `
-        <div class="gist-card__links">
-     使用素材：${materialURL}
+        <div class="gist-card__ruling">
+          <div class="gist-card__stat">使用素材</div>
+          <div class="gist-card__ruling-content">
+            ${formatText(item.material)}
+          </div>
         </div>
       `
       : '';
@@ -328,7 +344,7 @@
             }
             
             ${illustratorHTML}
-
+            ${limitedHTML} 
             ${typeHTML}
             ${subtypeHTML}
             
@@ -344,6 +360,7 @@
 
             ${ruletextHTML}
             ${changeButtonHtml}
+			${setHTML}
             ${rulingHTML}
             ${materialHTML}
 
