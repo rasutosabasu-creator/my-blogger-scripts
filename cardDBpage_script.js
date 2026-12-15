@@ -1,228 +1,96 @@
 (function () {
-
   'use strict';
 
-  /* =========================================================
-     読み込みJSON設定
-     ========================================================= */
+  /* JSONデータのCDN URL */
   const DATA_URL =
-    'https://githubusercontent.com';
+    'https://cdn.jsdelivr.net/gh/rasutosabasu-creator/my-blogger-scripts@main/cardDB.json';
 
-  /* =========================================================
-     HTMLエスケープ（構文エラー修正済み）
-     ========================================================= */
   function escapeHTML(value) {
-    if (value === null || value === undefined) {
-      return '';
-    }
-
+    if (value === null || value === undefined) return '';
     return String(value)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+      .replace(/'/g, '\x27');
   }
 
-  /* =========================================================
-     URL安全化
-     ========================================================= */
   function safeURL(value) {
-    if (!value) {
-      return '';
-    }
-
+    if (!value) return '';
     const url = String(value).trim();
-
-    if (/^https?:\/\//i.test(url)) {
-      return escapeHTML(url);
-    }
-
-    return '';
+    return /^https?:\/\//i.test(url) ? escapeHTML(url) : '';
   }
 
-  /* =========================================================
-     改行処理
-     ========================================================= */
   function formatText(value) {
-    if (
-      value === null ||
-      value === undefined ||
-      value === ''
-    ) {
-      return '';
-    }
-
+    if (value === null || value === undefined || value === '') return '';
     return escapeHTML(value)
       .replace(/\r\n/g, '\n')
       .replace(/\r/g, '\n')
       .replace(/\n/g, '<br>');
   }
 
-  /* =========================================================
-     サブタイプ生成
-     ========================================================= */
   function createSubtypes(value) {
-    if (!value) {
-      return '';
-    }
-
+    if (!value) return '';
     const subtypes = String(value)
       .split(',')
-      .map(function (item) {
-        return item.trim();
-      })
+      .map(function (item) { return item.trim(); })
       .filter(Boolean);
 
-    if (!subtypes.length) {
-      return '';
-    }
-
+    if (!subtypes.length) return '';
     return subtypes
       .map(function (subtype) {
-        return `
-          <span class="gist-card__subtype">
-            ${escapeHTML(subtype)}
-          </span>
-        `;
+        return `<span class="gist-card__subtype">${escapeHTML(subtype)}</span>`;
       })
       .join('');
   }
 
-  /* =========================================================
-     カード生成
-     ========================================================= */
   function createCard(item) {
     const imageURL = safeURL(item.image);
-
     const stats = [];
 
-    if (
-      item.value !== undefined &&
-      item.value !== null &&
-      String(item.value).trim() !== ''
-    ) {
-      stats.push(`
-        <div class="gist-card__stat">
-          バリュー：${escapeHTML(item.value)}
-        </div>
-      `);
+    if (item.value !== undefined && item.value !== null && String(item.value).trim() !== '') {
+      stats.push(`<div class="gist-card__stat">バリュー：${escapeHTML(item.value)}</div>`);
     }
-
-    if (
-      item.power !== undefined &&
-      item.power !== null &&
-      String(item.power).trim() !== ''
-    ) {
-      stats.push(`
-        <div class="gist-card__stat">
-          パワー：${escapeHTML(item.power)} (＋${escapeHTML(item.plus)})
-        </div>
-      `);
+    if (item.power !== undefined && item.power !== null && String(item.power).trim() !== '') {
+      stats.push(`<div class="gist-card__stat">パワー：${escapeHTML(item.power)} (＋${escapeHTML(item.plus)})</div>`);
     }
 
     const imageHTML = imageURL
-      ? `
-        <div class="gist-card__image">
-          <img
-            src="${imageURL}"
-            alt="${escapeHTML(item.名前 || '')}"
-            loading="lazy"
-          >
-        </div>
-      `
+      ? `<div class="gist-card__image"><img src="${imageURL}" alt="${escapeHTML(item.名前 || '')}" loading="lazy"></div>`
       : '';
-
     const typeHTML = item.type
-      ? `
-        <div class="gist-card__type">
-          カードタイプ：${escapeHTML(item.type)}
-        </div>
-      `
+      ? `<div class="gist-card__type">カードタイプ：${escapeHTML(item.type)}</div>`
       : '';
-
     const subtypeHTML = item.subtype
-      ? `
-        <div class="gist-card__subtypes">
-          サブタイプ：${createSubtypes(item.subtype)}
-        </div>
-      `
+      ? `<div class="gist-card__subtypes">サブタイプ：${createSubtypes(item.subtype)}</div>`
       : '';
-
     const ruletextHTML = item.ruletext
-      ? `
-        <div class="gist-card__ruletext">
-          ${formatText(item.ruletext)}
-        </div>
-      `
+      ? `<div class="gist-card__ruletext">${formatText(item.ruletext)}</div>`
       : '';
-
     const limitedHTML = item.limited
-      ? `
-        <div class="gist-card__limited">
-          <i class="fas fa-exclamation-circle"></i> ${formatText(item.limited)}
-        </div>
-      `
+      ? `<div class="gist-card__limited"><i class="fas fa-exclamation-circle"></i> ${formatText(item.limited)}</div>`
       : '';
-
     const setHTML = item.set
-      ? `
-        <div class="gist-card__ruling">
-          <div class="gist-card__stat">収録セット</div>
-          <div class="gist-card__ruling-content">
-            ${formatText(item.set)}
-          </div>
-        </div>
-      `
+      ? `<div class="gist-card__ruling"><div class="gist-card__stat">収録セット</div><div class="gist-card__ruling-content">${formatText(item.set)}</div></div>`
       : '';
-
     const rulingHTML = item.ruling
-      ? `
-        <div class="gist-card__ruling">
-          <div class="gist-card__stat">裁定情報</div>
-          <div class="gist-card__ruling-content">
-            ${formatText(item.ruling)}
-          </div>
-        </div>
-      `
+      ? `<div class="gist-card__ruling"><div class="gist-card__stat">裁定情報</div><div class="gist-card__ruling-content">${formatText(item.ruling)}</div></div>`
       : '';
-
     const materialHTML = item.material
-      ? `
-        <div class="gist-card__ruling">
-          <div class="gist-card__stat">使用素材</div>
-          <div class="gist-card__ruling-content">
-            ${formatText(item.material)}
-          </div>
-        </div>
-      `
+      ? `<div class="gist-card__ruling"><div class="gist-card__stat">使用素材</div><div class="gist-card__ruling-content">${formatText(item.material)}</div></div>`
       : '';
-
     const illustratorHTML = item.illustrator
-      ? `
-        <div class="gist-card__illustrator">
-          Illust：${escapeHTML(item.illustrator)}
-        </div>
-      `
+      ? `<div class="gist-card__illustrator">Illust：${escapeHTML(item.illustrator)}</div>`
       : '';
 
     let changeButtonHtml = '';
-
     if (item.change) {
       const safeChangeUrl = escapeHTML(item.change);
-
-      changeButtonHtml = `
-        <button type="button" class="gist-card-copy" onclick="location.href='${safeChangeUrl}'">
-          変身前／後を表示する
-        </button>
-      `;
+      changeButtonHtml = `<button type="button" class="gist-card-copy" onclick="location.href='${safeChangeUrl}'">変身前／後を表示する</button>`;
     }
 
     return `
-      <div
-        class="gist-card-container"
-        data-card-id="${escapeHTML(item.ID)}"
-      >
+      <div class="gist-card-container" data-card-id="${escapeHTML(item.ID)}">
         <div class="gist-card__inner">
           ${imageHTML}
           <div class="gist-card__content">
@@ -230,28 +98,12 @@
               <div class="cardname_main">${escapeHTML(item.名前 || '')}</div>
               <div class="cardname_ruby">${escapeHTML(item.ruby || '')}</div>
             </h2>
-            ${
-              item.description
-                ? `
-                  <p class="gist-card__description">
-                    ${formatText(item.description)}
-                  </p>
-                `
-                : ''
-            }
+            ${item.description ? `<p class="gist-card__description">${formatText(item.description)}</p>` : ''}
             ${illustratorHTML}
             ${limitedHTML}
             ${typeHTML}
             ${subtypeHTML}
-            ${
-              stats.length
-                ? `
-                  <div class="gist-card__stats">
-                    ${stats.join('')}
-                  </div>
-                `
-                : ''
-            }
+            ${stats.length ? `<div class="gist-card__stats">${stats.join('')}</div>` : ''}
             ${ruletextHTML}
             ${changeButtonHtml}
             ${setHTML}
@@ -263,121 +115,120 @@
     `;
   }
 
-  /* =========================================================
-     JSON取得
-     ========================================================= */
+  /* JSON取得（一度取得したらメモリに保持して高速切り替え） */
+  let cachedData = null;
+
   async function fetchData() {
-    const response = await fetch(
-      DATA_URL + '?t=' + Date.now(),
-      {
-        cache: 'no-store'
-      }
-    );
+    if (cachedData) return cachedData;
 
+    const response = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!response.ok) {
-      throw new Error(
-        'データの取得に失敗しました。HTTP status: ' +
-        response.status
-      );
+      throw new Error('JSONの取得に失敗しました (HTTP ' + response.status + ')');
     }
-
-    return await response.json();
+    const json = await response.json();
+    if (!Array.isArray(json)) {
+      throw new Error('JSONデータが配列ではありません');
+    }
+    cachedData = json;
+    return json;
   }
 
-  /* =========================================================
-     データ読み込み
-     ========================================================= */
-  async function loadData(targetId) {
-    let containers;
-
-    if (targetId !== undefined && targetId !== null) {
-      const container =
-        document.querySelector(
-          '.gist-card-container[data-card-id]'
-        );
-
-      containers = container
-        ? [container]
-        : [];
-    } else {
-      containers =
-        Array.from(
-          document.querySelectorAll(
-            '.gist-card-container[data-card-id]'
-          )
-        );
-    }
-
-    if (!containers.length) {
-      return false;
-    }
+  /* カード描画 */
+  async function renderCard(targetId) {
+    const container = document.querySelector('.gist-card-container[data-card-id]');
+    if (!container) return false;
 
     let data;
-
     try {
       data = await fetchData();
     } catch (error) {
-      console.error(
-        'jsonデータの取得に失敗しました。',
-        error
-      );
+      console.error(error);
+      alert('カードデータの読み込みに失敗しました。通信状況やJSONのURLを確認してください。');
       return false;
     }
 
-    if (!Array.isArray(data)) {
-      console.error(
-        'jsonのJSONデータが配列ではありません。'
-      );
-      return false;
-    }
+    const currentId = targetId !== undefined && targetId !== null ? targetId : container.dataset.cardId;
+    const item = data.find(function (d) {
+      return String(d.ID) === String(currentId);
+    });
 
-    let updated = false;
+    if (!item) return false;
 
-    containers.forEach(function (container) {
-      const currentId =
-        targetId !== undefined && targetId !== null
-          ? targetId
-          : container.dataset.cardId;
+    container.outerHTML = createCard(item);
+    return true;
+  }
 
-      const item = data.find(function (item) {
-        return String(item.ID) === String(currentId);
-      });
+  /* イベント設定 */
+  function setupEvents() {
+    const idInput = document.getElementById('gistCardIdInput');
+    const switchButton = document.getElementById('gistCardSwitchButton');
+    const copyButton = document.getElementById('gistCardCopyButton');
 
-      if (!item) {
-        console.warn(
-          '指定されたIDのデータが見つかりません:',
-          currentId
-        );
+    async function handleSwitch() {
+      if (!idInput) return;
+      const newId = idInput.value.trim();
+      if (!newId) {
+        alert('カードIDを入力してください。');
+        idInput.focus();
         return;
       }
 
-      container.outerHTML =
-        createCard(item);
+      const originalText = switchButton ? switchButton.textContent : '';
+      if (switchButton) switchButton.textContent = '読込中...';
 
-      updated = true;
-    });
+      const success = await renderCard(newId);
 
-    return updated;
+      if (switchButton) switchButton.textContent = originalText;
+
+      if (!success) {
+        alert('ID「' + newId + '」のカードが見つかりませんでした。');
+        idInput.focus();
+      }
+    }
+
+    if (switchButton) {
+      switchButton.addEventListener('click', handleSwitch);
+    }
+
+    if (idInput) {
+      idInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSwitch();
+        }
+      });
+    }
+
+    if (copyButton) {
+      copyButton.addEventListener('click', async function () {
+        const target = document.querySelector('.regenerateHTML');
+        if (!target) return;
+
+        const originalText = copyButton.textContent;
+        try {
+          const htmlToCopy = target.innerHTML.trim();
+          await navigator.clipboard.writeText(htmlToCopy);
+          copyButton.textContent = 'コピーしました！';
+        } catch (error) {
+          console.error('HTMLのコピーに失敗しました:', error);
+          copyButton.textContent = 'コピーに失敗しました';
+        }
+
+        setTimeout(function () {
+          copyButton.textContent = originalText;
+        }, 2000);
+      });
+    }
   }
 
-  /* =========================================================
-     初期化
-     ========================================================= */
-  function initialize() {
-    loadData();
+  function init() {
+    renderCard();
+    setupEvents();
   }
 
-  if (
-    document.readyState === 'loading'
-  ) {
-    document.addEventListener(
-      'DOMContentLoaded',
-      initialize
-    );
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    initialize();
+    init();
   }
-
-  window.loadCardData = loadData;
-
 })();
