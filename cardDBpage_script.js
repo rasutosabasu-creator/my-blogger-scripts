@@ -640,7 +640,6 @@
     initialize();
   }
 
-  // HTML側から再読み込みを呼び出せるようにする
   window.loadCardData = loadData;
 
 })();  
