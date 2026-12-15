@@ -240,7 +240,7 @@
     const setHTML = item.set
       ? `
         <div class="gist-card__ruling">
-          <div class="gist-card__stat">収録セット
+          <div class="gist-card__stat">収録セット</div>
 
           <div class="gist-card__ruling-content">
             ${formatText(item.set)}
@@ -637,9 +637,10 @@
     );
 
   } else {
-
     initialize();
-
   }
+
+  // HTML側から再読み込みを呼び出せるようにする
+  window.loadCardData = loadData;
 
 })();  
